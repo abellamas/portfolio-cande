@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+db.sqlite3
+staticfiles/
+.env
+.vercel/
+
+.claude/settings.local.json

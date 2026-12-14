@@ -1,0 +1,32 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cande · Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="{% static 'web/styles.css' %}" />
+</head>
+<body>
+  <header class="cab"><div class="wrap"><a class="logo" href="{% url 'inicio' %}"><b>Cande</b><span>Portfolio</span></a></div></header>
+  <main class="wrap">
+    <h1>Proyectos</h1>
+    {% if proyectos %}
+    <div class="grilla">
+      {% for p in proyectos %}
+      <article class="tarjeta{% if p.destacado %} destacado{% endif %}">
+        {% if p.imagen %}<img src="{{ p.imagen }}" alt="Captura de {{ p.titulo }}" loading="lazy" />{% endif %}
+        <h2>{{ p.titulo }}</h2>
+        <p>{{ p.resumen }}</p>
+        {% if p.lista_tecnologias %}<ul class="tags">{% for t in p.lista_tecnologias %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+        <p class="links">{% if p.demo %}<a href="{{ p.demo }}" target="_blank" rel="noopener">Ver sitio</a>{% endif %}{% if p.repositorio %}<a href="{{ p.repositorio }}" target="_blank" rel="noopener">Código</a>{% endif %}</p>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="vacio">Todavía no hay proyectos cargados. Se agregan desde <a href="/admin/">/admin</a>.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

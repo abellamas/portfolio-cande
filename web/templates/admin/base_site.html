@@ -1,0 +1,177 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Cande{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" />
+<style>
+  /* Mismo estilo que la página principal: fondo neutro, Montserrat, títulos en mayúsculas espaciadas */
+  :root, html[data-theme] {
+    color-scheme: light;
+    --darkened-bg: #f7f7f5; --object-bg: #fff; --object-tools-fg: #fff; --close-button-bg: #888; --message-success-bg: #e6f4ea; --message-warning-bg: #fdf3e3; --message-error-bg: #fbe9ea;
+    --turquesa: #1c819e; --petroleo: #005874; --fondo: #f2f2f0; --texto: #2b2b2b;
+    --primary: #005874; --secondary: #1c819e; --accent: #1c819e;
+    --body-fg: #2b2b2b; --body-bg: #f2f2f0; --body-quiet-color: #666;
+    --link-fg: #005874; --link-hover-color: #1c819e; --link-selected-fg: #005874;
+    --header-bg: #f2f2f0; --header-color: #171717; --header-link-color: #171717;
+    --breadcrumbs-bg: #fff; --breadcrumbs-fg: #666; --breadcrumbs-link-fg: #005874;
+    --button-bg: #005874; --button-fg: #fff; --button-hover-bg: #1c819e;
+    --default-button-bg: #1a7f37; --default-button-hover-bg: #15662c;
+    --object-tools-bg: #005874; --object-tools-hover-bg: #1c819e;
+    --selected-bg: #e6f1f4; --selected-row: #e6f1f4; --hairline-color: #e3e3df; --border-color: #d6d6d0;
+    --font-family-primary: 'Montserrat', system-ui, sans-serif;
+  }
+  body, input, select, textarea, button, .button { font-family: 'Montserrat', system-ui, sans-serif; color: var(--texto); }
+  body { background: var(--fondo); }
+
+  /* Encabezado claro, como el del sitio */
+  #header { background: var(--fondo); color: #171717; border-bottom: 1px solid #ddd; padding: 14px 32px; }
+  #branding h1, #site-name { margin: 0; }
+  #site-name a, #site-name a:link, #site-name a:visited { color: #171717 !important; font-weight: 700; font-size: 1.35rem; letter-spacing: .02em; text-decoration: none; text-transform: none; }
+  #site-name a::after { content: 'Administración'; display: block; font-weight: 400; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: #666; margin-top: .2em; }
+  #user-tools, #user-tools a { color: #666; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+  #user-tools a:hover { color: var(--turquesa); border-bottom-color: var(--turquesa); }
+  .theme-toggle { display: none !important; }
+  .nav-global a { color: var(--petroleo); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  div.breadcrumbs { background: #fff; color: #666; border-bottom: 1px solid #e3e3df; padding: 10px 32px; font-size: .78rem; letter-spacing: .05em; }
+
+  #content { padding: 28px 32px; }
+  h1 { font-weight: 600; font-size: 1.35rem; letter-spacing: .08em; color: #333; text-transform: uppercase; }
+  .colMS h1, #content h1 { margin-bottom: 1em; }
+
+  /* Módulos: título en mayúsculas espaciadas con filete turquesa, sin bloque de color */
+  .module { background: #fff; border: 1px solid #e3e3df; border-radius: 0; margin-bottom: 28px; }
+  .module h2, .module caption, .inline-group h2 { background: transparent; color: var(--petroleo); border-bottom: 3px solid var(--turquesa); font-weight: 600; font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; padding: 14px 16px 10px; }
+  .module caption a, .module h2 a { color: var(--petroleo); }
+  .module td, .module th { padding: 12px 16px; border-bottom: 1px solid #eee; }
+  .module tr:hover { background: #f7f7f5; }
+  a.addlink, a.changelink { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
+  .dashboard #content { width: auto; max-width: none; }
+
+  /* Listados */
+  #changelist .results { background: #fff; border: 1px solid #e3e3df; }
+  #changelist table thead th { background: #fff; border-bottom: 3px solid var(--turquesa); }
+  #changelist table thead th a, #changelist table thead th { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--petroleo); }
+  #changelist .results tbody td, #changelist .results tbody th { padding: 12px 10px; font-size: .88rem; border-bottom: 1px solid #eee; }
+  #changelist-filter { background: #fff; border: 1px solid #e3e3df; }
+  #changelist-filter h2 { font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: var(--petroleo); background: transparent; border-bottom: 3px solid var(--turquesa); }
+  #changelist-filter li.selected a { color: var(--turquesa); font-weight: 700; }
+  #toolbar { background: #fff; border: 1px solid #e3e3df; }
+  .paginator { background: transparent; }
+
+  /* Formularios y botones */
+  fieldset.module { background: #fff; }
+  .form-row label { font-weight: 600; font-size: .85rem; }
+  input[type=text], input[type=password], input[type=email], input[type=number], input[type=date], input[type=url], textarea, select { border: 1px solid #ccc; border-radius: 0; padding: 8px 10px; background: #fff; height: auto; line-height: 1.4; }
+  select { min-width: 9em; padding-right: 28px; }
+  input:focus, textarea:focus, select:focus { border-color: var(--turquesa); outline: 2px solid #1c819e33; }
+  .button, input[type=submit], input[type=button], .submit-row input, a.button, .object-tools a { border-radius: 0; text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 600; padding: 10px 18px; }
+  .object-tools a { background: var(--petroleo); }
+  .button, a.button, button.button { color: #fff; }  /* fondo oscuro: el color de texto general (línea de body/button) los dejaba ilegibles */
+  a.button:hover, button.button:hover { color: #fff; }
+  button.button[disabled] { background: #c8c8c4; cursor: not-allowed; opacity: 1; }
+  /* botones de arriba (Agregar, Actualizar...) siempre arriba a la derecha de la página; Agregar en verde */
+  #content { position: relative; }
+  #content .object-tools { position: absolute; top: 14px; right: 18px; margin: 0; float: none; z-index: 5; display: flex; gap: 6px; padding: 0; }
+  #content .object-tools li { float: none; margin: 0; }
+  .object-tools a.addlink { background-color: var(--default-button-bg) !important; color: #fff !important; padding-right: 32px !important; background-position: right 10px center !important; }
+  .object-tools a.addlink:hover { background-color: var(--default-button-hover-bg) !important; }
+  #content .object-tools li { height: auto; }
+  #content .object-tools a:link, #content .object-tools a:visited {
+    display: flex; align-items: center; box-sizing: border-box; height: 38px; margin: 0; padding-top: 0; padding-bottom: 0;
+    font-size: .72rem; font-weight: 600; letter-spacing: .12em; line-height: 1; text-transform: uppercase; border: 0; border-radius: 0; float: none; }
+  .object-tools a:hover { background: var(--turquesa); }
+  .submit-row { background: #fff; border: 1px solid #e3e3df; }
+  .deletelink-box a, a.deletelink { border-radius: 0; }
+
+
+  /* Menú de usuario desplegable */
+  #user-tools { margin: 0; }
+  /* Menú principal del admin: igual que el de la página, con desplegables */
+  .menu-admin { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-left: 36px; align-items: center; }
+  .menu-admin .mg { position: relative; }
+  .menu-admin .mg-btn { background: none; border: 0; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #171717; padding: 8px 0; }
+  .menu-admin .mg-btn::after { content: ' ▾'; font-size: .65rem; }
+  .menu-admin .mg:hover .mg-btn, .menu-admin .mg:focus-within .mg-btn { color: var(--turquesa); }
+  .menu-admin .mg-panel { display: none; position: absolute; left: -14px; top: 100%; min-width: 210px; background: #fff; border: 1px solid #d6d6d0; box-shadow: 0 6px 18px #0002; z-index: 60; }
+  .menu-admin .mg:hover .mg-panel, .menu-admin .mg:focus-within .mg-panel { display: flex; flex-direction: column; }
+  .menu-admin .mg-panel a { padding: 11px 16px; border-bottom: 1px solid #eee; color: var(--petroleo); font-size: .8rem; letter-spacing: .04em; text-decoration: none; text-transform: none; }
+  .menu-admin .mg-panel a:hover { background: #f2f2f0; color: var(--turquesa); }
+  #header { flex-wrap: wrap; }
+  #header .branding { display: flex; align-items: center; flex-wrap: wrap; }
+  #user-tools { display: flex; align-items: center; }
+  .menu-usuario { position: relative; }
+  .menu-usuario summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; color: #171717; font-size: .8rem; font-weight: 600; letter-spacing: .06em; padding: 6px 10px; border: 1px solid #d6d6d0; background: #fff; }
+  .menu-usuario summary::-webkit-details-marker { display: none; }
+  .menu-usuario summary::after { content: '▾'; font-size: .7rem; }
+  .menu-usuario-panel { position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; background: #fff; border: 1px solid #d6d6d0; box-shadow: 0 6px 18px #0002; z-index: 50; display: flex; flex-direction: column; }
+  .menu-usuario-panel a, .menu-usuario-panel button { display: block; padding: 11px 16px; text-align: left; background: none; border: 0; border-bottom: 1px solid #eee; color: var(--petroleo); font: inherit; font-size: .8rem; letter-spacing: .06em; text-transform: none; cursor: pointer; text-decoration: none; width: 100%; }
+  .menu-usuario-panel a:hover, .menu-usuario-panel button:hover { background: #f2f2f0; color: var(--turquesa); }
+  .menu-usuario-panel form { margin: 0; }
+  #user-tools .menu-usuario-panel a, #user-tools #logout-form button { display: block; width: 100%; padding: 11px 16px; text-align: left; text-transform: none; letter-spacing: .06em; font-size: .8rem; font-weight: 500; color: var(--petroleo); background: none; border: 0; border-bottom: 1px solid #eee; border-radius: 0; }
+  #user-tools .menu-usuario-panel a:hover, #user-tools #logout-form button:hover { background: #f2f2f0; color: var(--turquesa); }
+  #header { display: flex; align-items: center; justify-content: space-between; }
+  #branding { display: flex; align-items: center; gap: 14px; }
+  .btn-menu { background: #fff; border: 1px solid #d6d6d0; color: var(--petroleo); font-size: 1.1rem; padding: 6px 11px; cursor: pointer; }
+  .btn-menu:hover { background: var(--petroleo); color: #fff; }
+  .toggle-nav-sidebar { background: #fff !important; border-right-color: #d6d6d0 !important; }
+  #changelist .changelist-form-container, #changelist-form { max-width: 100%; }
+  /* menú lateral sin buscador y sin "+ Agregar" (para agregar se entra a la tabla y se usa su botón) */
+  #nav-filter { display: none !important; }
+
+  /* menú más angosto y tabla compacta que entra en la pantalla */
+  #nav-sidebar { flex-basis: 190px !important; width: 190px !important; min-width: 0 !important; }
+  #nav-sidebar .module th, #nav-sidebar .module td { padding: 6px 10px; font-size: .8rem; }
+  .main > .content, #content { min-width: 0; padding-left: 18px; padding-right: 18px; }
+  #changelist, #changelist .changelist-form-container, #changelist .results { width: 100%; min-width: 0; }
+  #result_list { width: 100%; table-layout: auto; }
+  #result_list th, #result_list td { padding: 6px 7px; font-size: .78rem; white-space: normal; word-break: normal; overflow-wrap: normal; vertical-align: middle; }  /* nunca partir una palabra a la mitad */
+  #result_list thead th { white-space: normal; word-break: normal; vertical-align: bottom; }
+  #result_list th { font-size: .66rem; letter-spacing: .06em; }
+  #result_list select { min-width: 0; max-width: none; width: auto; padding: 3px 2px; font-size: .75rem; text-overflow: clip; }  /* ancho del texto más largo: sin recortes */
+  #result_list input[type=text], #result_list input[type=number] { max-width: 8em; padding: 3px 5px; font-size: .78rem; }
+  #nav-sidebar td.addlink, .app-list td.addlink, .dashboard td.addlink, #nav-sidebar .addlink { display: none !important; }
+
+  /* Inicio de sesión */
+  body.login #header { justify-content: center; text-align: center; }
+  body.login #content { max-width: 420px; margin: 0 auto; background: #fff; border: 1px solid #e3e3df; padding: 28px; }
+</style>
+{% endblock %}
+{% block usertools %}
+{% if has_permission %}
+<div id="user-tools">
+  <details class="menu-usuario">
+    <summary title="Mi cuenta">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      <span>{% firstof user.get_short_name user.get_username %}</span>
+    </summary>
+    <div class="menu-usuario-panel">
+      {% if site_url %}<a href="{{ site_url }}" target="_blank" rel="noopener">Ver el sitio</a>{% endif %}
+      {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">Cambiar contraseña</a>{% endif %}
+      <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+    </div>
+  </details>
+</div>
+{% endif %}
+{% endblock %}
+{% block extrahead %}{{ block.super }}
+<script>
+document.addEventListener('click', e => {  // cierra el menú de usuario al hacer clic afuera
+  const m = document.querySelector('.menu-usuario');
+  if (m && !m.contains(e.target)) m.removeAttribute('open');
+});
+</script>
+{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">Cande</a></h1>
+{% if has_permission %}
+<nav class="menu-admin" aria-label="Principal">
+  {% for grupo in available_apps %}
+  <div class="mg">
+    <button type="button" class="mg-btn">{{ grupo.name }}</button>
+    <div class="mg-panel">{% for m in grupo.models %}{% if m.admin_url %}<a href="{{ m.admin_url }}">{{ m.name }}</a>{% endif %}{% endfor %}</div>
+  </div>
+  {% endfor %}
+</nav>
+{% endif %}
+{% endblock %}
